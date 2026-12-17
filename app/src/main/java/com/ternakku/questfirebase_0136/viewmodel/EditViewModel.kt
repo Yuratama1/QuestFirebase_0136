@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.ternakku.questfirebase_0136.modeldata.DetailSiswa
 import com.ternakku.questfirebase_0136.modeldata.UIStateSiswa
 import com.ternakku.questfirebase_0136.modeldata.toDataSiswa
+import com.ternakku.questfirebase_0136.modeldata.toDetailSiswa
 import com.ternakku.questfirebase_0136.modeldata.toUiStateSiswa
 import com.ternakku.questfirebase_0136.repositori.RepositorySiswa
 import kotlinx.coroutines.launch
@@ -60,7 +61,8 @@ class EditViewModel(
                     errorMessage = "Data siswa tidak ditemukan"
                 }
             } catch (e: Exception) {
-                errorMessage = e.message ?: "Gagal mengambil data siswa"
+                errorMessage = e.message
+                    ?: "Gagal mengambil data siswa"
             } finally {
                 isLoading = false
             }
@@ -89,7 +91,8 @@ class EditViewModel(
 
                 isSaved = true
             } catch (e: Exception) {
-                errorMessage = e.message ?: "Gagal mengubah data siswa"
+                errorMessage = e.message
+                    ?: "Gagal mengubah data siswa"
             } finally {
                 isLoading = false
             }
