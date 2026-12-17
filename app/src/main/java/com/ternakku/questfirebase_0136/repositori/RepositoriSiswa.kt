@@ -54,6 +54,7 @@ class FirebaseRepositorySiswa : RepositorySiswa {
                 )
             }
         } catch (e: Exception) {
+            println("Gagal baca data siswa : ${e.message}")
             null
         }
     }
