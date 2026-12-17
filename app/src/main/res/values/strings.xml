@@ -3,4 +3,10 @@
     <string name="entry_siswa">Entry Siswa</string>
     <string name="detail_siswa">Detail Siswa</string>
     <string name="edit_siswa">Edit Siswa</string>
+
+    <string name="nama">Nama Siswa</string>
+    <string name="alamat">Alamat</string>
+    <string name="telpon">Nomor Telepon</string>
+    <string name="btn_submit">Simpan</string>
+    <string name="required_field">* Wajib diisi</string>
 </resources>
