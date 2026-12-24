@@ -23,10 +23,7 @@ fun DataSiswaApp(
 }
 
 @Composable
-fun HostNavigasi(
-    navController: NavHostController,
-    modifier: Modifier = Modifier
-) {
+fun HostNavigasi (navController = navController) {
     NavHost(
         navController = navController,
         startDestination = DestinasiHome.route,
