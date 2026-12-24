@@ -50,7 +50,7 @@ fun HostNavigasi (navController = navController) {
         ) {
             EntrySiswaScreen(
                 navigateBack = {
-                    navController.popBackStack()
+                    navController.navigate(DestinasiHome.route)
                 }
             )
         }
