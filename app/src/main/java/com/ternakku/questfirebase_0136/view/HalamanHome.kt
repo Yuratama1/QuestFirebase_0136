@@ -39,6 +39,7 @@ import com.ternakku.questfirebase_0136.modeldata.Siswa
 import com.ternakku.questfirebase_0136.viewmodel.HomeViewModel
 import com.ternakku.questfirebase_0136.viewmodel.PenyediaViewModel
 import com.ternakku.questfirebase_0136.viewmodel.StatusUiSiswa
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,7 +55,9 @@ fun HomeScreen(
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(
+            scrollBehavior.nestedScrollConnection
+        ),
         topBar = {
             SiswaTopAppBar(
                 title = stringResource(R.string.app_name),
