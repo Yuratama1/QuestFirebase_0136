@@ -3,10 +3,10 @@ package com.ternakku.questfirebase_0136.view.controlNavigasi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.ternakku.questfirebase_0136.view.*
 import com.ternakku.questfirebase_0136.view.route.*
@@ -16,14 +16,14 @@ fun DataSiswaApp(
     navController: NavHostController = rememberNavController(),
     modifier: Modifier = Modifier
 ) {
-    HostNavigasi(
-        navController = navController,
-        modifier = modifier
-    )
+    HostNavigasi(navController = navController)
 }
 
 @Composable
-fun HostNavigasi (navController = navController) {
+fun HostNavigasi(
+    navController: NavHostController,
+    modifier: Modifier = Modifier
+) {
     NavHost(
         navController = navController,
         startDestination = DestinasiHome.route,
@@ -62,14 +62,12 @@ fun HostNavigasi (navController = navController) {
                     type = NavType.StringType
                 }
             )
-        ) { backStackEntry ->
-
-            val id = backStackEntry.arguments
-                ?.getLong(DestinasiDetail.itemIdArg) ?: 0L
-
+        ) {
             DetailSiswaScreen(
                 navigateToEditItem = {
-                    navController.navigate("${DestinasiEdit.route}/$it")
+                    navController.navigate(
+                        "${DestinasiEdit.route}/$it"
+                    )
                 },
                 navigateBack = {
                     navController.navigate(DestinasiHome.route)
@@ -78,21 +76,19 @@ fun HostNavigasi (navController = navController) {
         }
 
         composable(
-            route = DestinasiEdit.routeWithArgs,
+            DestinasiEdit.routeWithArgs,
             arguments = listOf(
                 navArgument(DestinasiEdit.itemIdArg) {
-                    type = NavType.LongType
+                    type = NavType.StringType
                 }
             )
-        ) { backStackEntry ->
-
-            val id = backStackEntry.arguments
-                ?.getLong(DestinasiEdit.itemIdArg) ?: 0L
-
+        ) {
             EditSiswaScreen(
-                id = id,
                 navigateBack = {
-                    navController.popBackStack()
+                    navController.navigate(DestinasiHome.route)
+                },
+                onNavigateUp = {
+                    navController.navigateUp()
                 }
             )
         }
