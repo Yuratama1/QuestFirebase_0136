@@ -3,14 +3,12 @@ package com.ternakku.questfirebase_0136.viewmodel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ternakku.questfirebase_0136.modeldata.Siswa
 import com.ternakku.questfirebase_0136.repositori.RepositorySiswa
-import kotlinx.coroutines.launch
-import androidx.lifecycle.SavedStateHandle
 import com.ternakku.questfirebase_0136.view.route.DestinasiDetail
-import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import java.io.IOException
 
