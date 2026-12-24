@@ -11,10 +11,10 @@ import kotlinx.coroutines.launch
 import androidx.lifecycle.SavedStateHandle
 import com.ternakku.questfirebase_0136.view.route.DestinasiDetail
 
-sealed interface StatusDetailSiswa {
-    data object Loading : StatusDetailSiswa
-    data class Success(val siswa: Siswa) : StatusDetailSiswa
-    data object Error : StatusDetailSiswa
+sealed interface StatusUIDetail {
+    data class Success(val satuSiswa: Siswa?) : StatusUIDetail
+    object Error : StatusUIDetail
+    object Loading : StatusUIDetail
 }
 
 class DetailViewModel(
@@ -26,8 +26,8 @@ class DetailViewModel(
         savedStateHandle.get<String>(DestinasiDetail.itemIdArg)?.toLong()
             ?: error("idSiswa tidak ditemukan di SavedStateHandle")
 
-    var statusDetailSiswa: StatusDetailSiswa by mutableStateOf(
-        StatusDetailSiswa.Loading
+    var statusUIDetail: StatusUIDetail by mutableStateOf(
+        StatusUIDetail.Loading
     )
         private set
 
