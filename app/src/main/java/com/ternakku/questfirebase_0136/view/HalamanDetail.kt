@@ -13,14 +13,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ternakku.questfirebase_0136.viewmodel.DetailViewModel
 import com.ternakku.questfirebase_0136.viewmodel.PenyediaViewModel
-import com.ternakku.questfirebase_0136.viewmodel.StatusDetailSiswa
+import com.ternakku.questfirebase_0136.viewmodel.StatusUIDetail
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,10 +32,6 @@ fun DetailSiswaScreen(
         factory = PenyediaViewModel.Factory
     )
 ) {
-    LaunchedEffect(id) {
-        viewModel.loadDetailSiswa(id)
-    }
-
     val scrollBehavior =
         TopAppBarDefaults.enterAlwaysScrollBehavior()
 
@@ -59,13 +54,13 @@ fun DetailSiswaScreen(
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            when (val status = viewModel.statusDetailSiswa) {
+            when (val status = viewModel.statusUIDetail) {
 
-                is StatusDetailSiswa.Loading -> {
+                is StatusUIDetail.Loading -> {
                     CircularProgressIndicator()
                 }
 
-                is StatusDetailSiswa.Error -> {
+                is StatusUIDetail.Error -> {
                     Text(
                         text = "Data siswa tidak ditemukan.",
                         style = MaterialTheme.typography.bodyLarge
@@ -76,42 +71,47 @@ fun DetailSiswaScreen(
                     }
                 }
 
-                is StatusDetailSiswa.Success -> {
-                    Card(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(20.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                is StatusUIDetail.Success -> {
+                    val siswa = status.satuSiswa
+
+                    if (siswa != null) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
-                                text = "Informasi Siswa",
-                                style = MaterialTheme.typography.titleLarge
-                            )
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Text(
+                                    text = "Informasi Siswa",
+                                    style = MaterialTheme.typography.titleLarge
+                                )
 
-                            Text(
-                                text = "Nama: ${status.siswa.nama}"
-                            )
-
-                            Text(
-                                text = "Alamat: ${status.siswa.alamat}"
-                            )
-
-                            Text(
-                                text = "Nomor Telepon: ${status.siswa.telpon}"
-                            )
+                                Text(text = "Nama: ${siswa.nama}")
+                                Text(text = "Alamat: ${siswa.alamat}")
+                                Text(text = "Nomor Telepon: ${siswa.telpon}")
+                            }
                         }
-                    }
 
-                    Button(
-                        onClick = {
-                            navigateToEdit(status.siswa.id)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp)
-                    ) {
-                        Text("Edit Data Siswa")
+                        Button(
+                            onClick = {
+                                navigateToEdit(siswa.id)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 16.dp)
+                        ) {
+                            Text("Edit Data Siswa")
+                        }
+                    } else {
+                        Text(
+                            text = "Data siswa tidak ditemukan.",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+
+                        Button(onClick = navigateBack) {
+                            Text("Kembali")
+                        }
                     }
                 }
             }
