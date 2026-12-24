@@ -12,8 +12,11 @@ import com.ternakku.questfirebase_0136.modeldata.toDetailSiswa
 import com.ternakku.questfirebase_0136.modeldata.toUiStateSiswa
 import com.ternakku.questfirebase_0136.repositori.RepositorySiswa
 import kotlinx.coroutines.launch
+import androidx.lifecycle.SavedStateHandle
+import com.ternakku.questfirebase_0136.view.route.DestinasiDetail
 
 class EditViewModel(
+    savedStateHandle: SavedStateHandle,
     private val repositorySiswa: RepositorySiswa
 ) : ViewModel() {
 
@@ -29,7 +32,9 @@ class EditViewModel(
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
-    private var siswaId: Long = 0L
+    private var siswaId: Long =
+        savedStateHandle.get<String>(DestinasiDetail.itemIdArg)?.toLong()
+            ?: error("idSiswa tidak ditemukan di SavedStateHandle")
 
     private fun validasiInput(
         detailSiswa: DetailSiswa = uiStateSiswa.detailSiswa
