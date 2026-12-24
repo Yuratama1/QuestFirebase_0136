@@ -59,7 +59,7 @@ fun HostNavigasi (navController = navController) {
             route = DestinasiDetail.routeWithArgs,
             arguments = listOf(
                 navArgument(DestinasiDetail.itemIdArg) {
-                    type = NavType.LongType
+                    type = NavType.StringType
                 }
             )
         ) { backStackEntry ->
@@ -68,14 +68,11 @@ fun HostNavigasi (navController = navController) {
                 ?.getLong(DestinasiDetail.itemIdArg) ?: 0L
 
             DetailSiswaScreen(
-                id = id,
-                navigateBack = {
-                    navController.popBackStack()
+                navigateToEditItem = {
+                    navController.navigate("${DestinasiEdit.route}/$it")
                 },
-                navigateToEdit = { siswaId ->
-                    navController.navigate(
-                        "${DestinasiEdit.route}/$siswaId"
-                    )
+                navigateBack = {
+                    navController.navigate(DestinasiHome.route)
                 }
             )
         }
