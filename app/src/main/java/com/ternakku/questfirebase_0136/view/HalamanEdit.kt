@@ -5,20 +5,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ternakku.questfirebase_0136.viewmodel.EditViewModel
 import com.ternakku.questfirebase_0136.viewmodel.PenyediaViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,15 +29,7 @@ fun EditSiswaScreen(
         factory = PenyediaViewModel.Factory
     )
 ) {
-    LaunchedEffect(id) {
-        viewModel.loadSiswa(id)
-    }
-
-    LaunchedEffect(viewModel.isSaved) {
-        if (viewModel.isSaved) {
-            navigateBack()
-        }
-    }
+    val coroutineScope = rememberCoroutineScope()
 
     val scrollBehavior =
         TopAppBarDefaults.enterAlwaysScrollBehavior()
@@ -64,27 +55,20 @@ fun EditSiswaScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
-            if (viewModel.isLoading) {
-                CircularProgressIndicator()
-            }
-
-            viewModel.errorMessage?.let { message ->
-                Text(
-                    text = message,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-
             FormTambahSiswa(
                 detailSiswa = viewModel.uiStateSiswa.detailSiswa,
                 onValueChange = viewModel::updateUiState,
-                enabled = !viewModel.isLoading
+                enabled = true
             )
 
             Button(
-                onClick = viewModel::editSiswa,
-                enabled = viewModel.uiStateSiswa.isEntryValid &&
-                        !viewModel.isLoading,
+                onClick = {
+                    coroutineScope.launch {
+                        viewModel.editSatuSiswa()
+                        navigateBack()
+                    }
+                },
+                enabled = viewModel.uiStateSiswa.isEntryValid,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Simpan Perubahan")
