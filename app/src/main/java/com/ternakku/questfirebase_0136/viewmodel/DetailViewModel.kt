@@ -10,6 +10,9 @@ import com.ternakku.questfirebase_0136.repositori.RepositorySiswa
 import kotlinx.coroutines.launch
 import androidx.lifecycle.SavedStateHandle
 import com.ternakku.questfirebase_0136.view.route.DestinasiDetail
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
+import java.io.IOException
 
 sealed interface StatusUIDetail {
     data class Success(val satuSiswa: Siswa?) : StatusUIDetail
@@ -31,20 +34,22 @@ class DetailViewModel(
     )
         private set
 
-    fun loadDetailSiswa(id: Long) {
+    init {
+        getSatuSiswa()
+    }
+
+    fun getSatuSiswa() {
         viewModelScope.launch {
-            statusDetailSiswa = StatusDetailSiswa.Loading
+            statusUIDetail = StatusUIDetail.Loading
 
-            statusDetailSiswa = try {
-                val siswa = repositorySiswa.getSatuSiswa(id)
-
-                if (siswa != null) {
-                    StatusDetailSiswa.Success(siswa)
-                } else {
-                    StatusDetailSiswa.Error
-                }
+            statusUIDetail = try {
+                StatusUIDetail.Success(
+                    satuSiswa = repositorySiswa.getSatuSiswa(idSiswa)
+                )
+            } catch (e: IOException) {
+                StatusUIDetail.Error
             } catch (e: Exception) {
-                StatusDetailSiswa.Error
+                StatusUIDetail.Error
             }
         }
     }
