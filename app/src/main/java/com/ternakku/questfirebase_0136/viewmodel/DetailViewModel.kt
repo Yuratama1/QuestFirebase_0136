@@ -9,6 +9,7 @@ import com.ternakku.questfirebase_0136.modeldata.Siswa
 import com.ternakku.questfirebase_0136.repositori.RepositorySiswa
 import kotlinx.coroutines.launch
 import androidx.lifecycle.SavedStateHandle
+import com.ternakku.questfirebase_0136.view.route.DestinasiDetail
 
 sealed interface StatusDetailSiswa {
     data object Loading : StatusDetailSiswa
@@ -20,6 +21,10 @@ class DetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val repositorySiswa: RepositorySiswa
 ) : ViewModel() {
+
+    private val idSiswa: Long =
+        savedStateHandle.get<String>(DestinasiDetail.itemIdArg)?.toLong()
+            ?: error("idSiswa tidak ditemukan di SavedStateHandle")
 
     var statusDetailSiswa: StatusDetailSiswa by mutableStateOf(
         StatusDetailSiswa.Loading
