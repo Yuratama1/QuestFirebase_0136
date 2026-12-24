@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.ternakku.questfirebase_0136.modeldata.Siswa
 import com.ternakku.questfirebase_0136.repositori.RepositorySiswa
 import kotlinx.coroutines.launch
+import androidx.lifecycle.SavedStateHandle
 
 sealed interface StatusDetailSiswa {
     data object Loading : StatusDetailSiswa
@@ -16,6 +17,7 @@ sealed interface StatusDetailSiswa {
 }
 
 class DetailViewModel(
+    savedStateHandle: SavedStateHandle,
     private val repositorySiswa: RepositorySiswa
 ) : ViewModel() {
 
