@@ -3,15 +3,27 @@ package com.ternakku.questfirebase_0136.view.controlNavigasi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.ternakku.questfirebase_0136.view.*
 import com.ternakku.questfirebase_0136.view.route.*
 
 @Composable
-fun PetaNavigasi(
+fun DataSiswaApp(
+    navController: NavHostController = rememberNavController(),
+    modifier: Modifier = Modifier
+) {
+    HostNavigasi(
+        navController = navController,
+        modifier = modifier
+    )
+}
+
+@Composable
+fun HostNavigasi(
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {
