@@ -62,10 +62,15 @@ fun EntrySiswaScreen(
             onSiswaValueChange = viewModel::updateUiState,
             onSaveClick = {
                 coroutineScope.launch {
-                    viewModel.addSiswa()
-                    navigateBack()
+                    val berhasil = viewModel.addSiswa()
+
+                    if (berhasil) {
+                        navigateBack()
+                    }
                 }
             },
+            isSaving = viewModel.isSaving,
+            errorMessage = viewModel.errorMessage,
             modifier = Modifier
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
@@ -79,6 +84,8 @@ fun EntrySiswaBody(
     uiStateSiswa: UIStateSiswa,
     onSiswaValueChange: (DetailSiswa) -> Unit,
     onSaveClick: () -> Unit,
+    isSaving: Boolean,
+    errorMessage: String?,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -95,13 +102,26 @@ fun EntrySiswaBody(
             modifier = Modifier.fillMaxWidth()
         )
 
+        if (errorMessage != null) {
+            Text(
+                text = errorMessage,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+
         Button(
             onClick = onSaveClick,
-            enabled = uiStateSiswa.isEntryValid,
+            enabled = uiStateSiswa.isEntryValid && !isSaving,
             shape = MaterialTheme.shapes.small,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(text = stringResource(R.string.btn_submit))
+            Text(
+                text = if (isSaving) {
+                    "Menyimpan..."
+                } else {
+                    stringResource(R.string.btn_submit)
+                }
+            )
         }
     }
 }
