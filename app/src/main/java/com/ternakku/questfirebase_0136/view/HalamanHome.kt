@@ -33,20 +33,17 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ternakku.questfirebase_0136.R
 import com.ternakku.questfirebase_0136.modeldata.Siswa
-import com.ternakku.questfirebase_0136.view.route.DestinasiHome
 import com.ternakku.questfirebase_0136.viewmodel.HomeViewModel
 import com.ternakku.questfirebase_0136.viewmodel.PenyediaViewModel
 import com.ternakku.questfirebase_0136.viewmodel.StatusUiSiswa
-import androidx.lifecycle.viewmodel.compose.viewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    //edit 1.1 : tambahkan parameter navigateToItemEntry
     navigateToItemEntry: () -> Unit,
-    //edit 2.4 : tambahkan parameter navigateToItemUpdate
     navigateToItemUpdate: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(
@@ -62,14 +59,13 @@ fun HomeScreen(
         ),
         topBar = {
             SiswaTopAppBar(
-                title = stringResource(DestinasiHome.titleRes),
+                title = stringResource(R.string.app_name),
                 canNavigateBack = false,
                 scrollBehavior = scrollBehavior
             )
         },
         floatingActionButton = {
             FloatingActionButton(
-                //edit 1.2 : event onClick
                 onClick = navigateToItemEntry,
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.padding(
@@ -78,7 +74,9 @@ fun HomeScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.entry_siswa)
+                    contentDescription = stringResource(
+                        R.string.entry_siswa
+                    )
                 )
             }
         }
@@ -97,7 +95,6 @@ fun HomeScreen(
 @Composable
 fun HomeBody(
     statusUiSiswa: StatusUiSiswa,
-    //edit 2.3 : tambahkan parameter onSiswaClick
     onSiswaClick: (Int) -> Unit,
     retryAction: () -> Unit,
     modifier: Modifier = Modifier
@@ -107,27 +104,44 @@ fun HomeBody(
         modifier = modifier
     ) {
         when (statusUiSiswa) {
-            is StatusUiSiswa.Loading -> LoadingScreen()
+            is StatusUiSiswa.Loading -> {
+                LoadingScreen(
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
 
-            is StatusUiSiswa.Success -> DaftarSiswa(
-                itemSiswa = statusUiSiswa.siswa,
-                onSiswaClick = { onSiswaClick(it.id.toInt()) }
-            )
+            is StatusUiSiswa.Success -> {
+                DaftarSiswa(
+                    itemsSiswa = statusUiSiswa.siswa,
+                    onSiswaClick = {
+                        onSiswaClick(it.id.toInt())
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
 
-            is StatusUiSiswa.Error -> ErrorScreen(
-                retryAction,
-                modifier = Modifier.fillMaxSize()
-            )
+            is StatusUiSiswa.Error -> {
+                ErrorScreen(
+                    retryAction = retryAction,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
     }
 }
 
 @Composable
-fun LoadingScreen(modifier: Modifier = Modifier) {
+fun LoadingScreen(
+    modifier: Modifier = Modifier
+) {
     Image(
         modifier = modifier.size(200.dp),
-        painter = painterResource(R.drawable.loading_img),
-        contentDescription = stringResource(R.string.loading)
+        painter = painterResource(
+            id = R.drawable.loading_img
+        ),
+        contentDescription = stringResource(
+            R.string.loading
+        )
     )
 }
 
@@ -145,30 +159,36 @@ fun ErrorScreen(
             text = stringResource(R.string.gagal),
             modifier = Modifier.padding(16.dp)
         )
+
         Button(onClick = retryAction) {
-            Text(stringResource(R.string.retry))
+            Text(text = stringResource(R.string.retry))
         }
     }
 }
 
 @Composable
 fun DaftarSiswa(
-    itemSiswa: List<Siswa>,
-    //edit 2.1 : tambahkan parameter onSiswaClick
+    itemsSiswa: List<Siswa>,
     onSiswaClick: (Siswa) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyColumn(modifier = modifier) {
-        items(items = itemSiswa, key = { it.id }) { person ->
+    LazyColumn(
+        modifier = modifier
+    ) {
+        items(
+            items = itemsSiswa,
+            key = { it.id }
+        ) { siswa ->
             ItemSiswa(
-                siswa = person,
+                siswa = siswa,
                 modifier = Modifier
                     .padding(
-                        dimensionResource(id = R.dimen.padding_small)
+                        dimensionResource(
+                            id = R.dimen.padding_small
+                        )
                     )
-                    //edit 2.2 jadikan itemsiswa menjadi clickable()
                     .clickable {
-                        onSiswaClick(person)
+                        onSiswaClick(siswa)
                     }
             )
         }
@@ -188,29 +208,34 @@ fun ItemSiswa(
     ) {
         Column(
             modifier = Modifier.padding(
-                dimensionResource(id = R.dimen.padding_large)
+                dimensionResource(
+                    id = R.dimen.padding_large
+                )
             ),
-            verticalArrangement = Arrangement.spacedBy(
-                dimensionResource(id = R.dimen.padding_small)
-            )
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = siswa.nama,
                     style = MaterialTheme.typography.titleLarge
                 )
-                Spacer(Modifier.weight(1f))
+
+                Spacer(modifier = Modifier.weight(1f))
+
                 Icon(
                     imageVector = Icons.Default.Phone,
                     contentDescription = null
                 )
+
                 Text(
                     text = siswa.telpon,
                     style = MaterialTheme.typography.titleMedium
                 )
             }
+
             Text(
                 text = siswa.alamat,
                 style = MaterialTheme.typography.titleMedium
