@@ -41,7 +41,8 @@ fun EntrySiswaScreen(
     )
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val scrollBehavior =
+        TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     Scaffold(
         modifier = modifier.nestedScroll(
@@ -172,7 +173,9 @@ fun FormTambahSiswa(
         }
 
         Divider(
-            thickness = dimensionResource(id = R.dimen.padding_small),
+            thickness = dimensionResource(
+                id = R.dimen.padding_small
+            ),
             modifier = Modifier.padding(
                 bottom = dimensionResource(
                     id = R.dimen.padding_medium
