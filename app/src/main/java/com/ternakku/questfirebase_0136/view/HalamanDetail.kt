@@ -2,119 +2,254 @@ package com.ternakku.questfirebase_0136.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ternakku.questfirebase_0136.R
+import com.ternakku.questfirebase_0136.modeldata.Siswa
+import com.ternakku.questfirebase_0136.view.route.DestinasiDetail
 import com.ternakku.questfirebase_0136.viewmodel.DetailViewModel
 import com.ternakku.questfirebase_0136.viewmodel.PenyediaViewModel
 import com.ternakku.questfirebase_0136.viewmodel.StatusUIDetail
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailSiswaScreen(
-    id: Long,
+    navigateToEditItem: (Int) -> Unit,
     navigateBack: () -> Unit,
-    navigateToEdit: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DetailViewModel = viewModel(
         factory = PenyediaViewModel.Factory
     )
 ) {
-    val scrollBehavior =
-        TopAppBarDefaults.enterAlwaysScrollBehavior()
-
     Scaffold(
         topBar = {
             SiswaTopAppBar(
-                title = "Detail Siswa",
+                title = stringResource(DestinasiDetail.titleRes),
                 canNavigateBack = true,
-                navigateUp = navigateBack,
-                scrollBehavior = scrollBehavior
+                navigateUp = navigateBack
             )
+        },
+        floatingActionButton = {
+            val uiState = viewModel.statusUIDetail
+
+            FloatingActionButton(
+                onClick = {
+                    when (uiState) {
+                        is StatusUIDetail.Success ->
+                            navigateToEditItem(
+                                uiState.satuSiswa!!.id.toInt()
+                            )
+                        else -> {}
+                    }
+                },
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.padding(
+                    dimensionResource(id = R.dimen.padding_large)
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = stringResource(R.string.update)
+                )
+            }
         },
         modifier = modifier
     ) { innerPadding ->
+        val coroutineScope = rememberCoroutineScope()
 
-        Column(
+        BodyDetailDataSiswa(
+            statusUIDetail = viewModel.statusUIDetail,
+            onDelete = {
+                coroutineScope.launch {
+                    viewModel.hapusSatuSiswa()
+                    navigateBack()
+                }
+            },
             modifier = Modifier
                 .padding(innerPadding)
-                .padding(16.dp)
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .verticalScroll(rememberScrollState())
+        )
+    }
+}
+
+@Composable
+private fun BodyDetailDataSiswa(
+    statusUIDetail: StatusUIDetail,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.padding(
+            dimensionResource(id = R.dimen.padding_medium)
+        ),
+        verticalArrangement = Arrangement.spacedBy(
+            dimensionResource(id = R.dimen.padding_medium)
+        )
+    ) {
+        var deleteConfirmationRequired by rememberSaveable {
+            mutableStateOf(false)
+        }
+
+        when (statusUIDetail) {
+            is StatusUIDetail.Success -> DetailDataSiswa(
+                siswa = statusUIDetail.satuSiswa,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            else -> {}
+        }
+
+        OutlinedButton(
+            onClick = {
+                deleteConfirmationRequired = true
+            },
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            when (val status = viewModel.statusUIDetail) {
+            Text(stringResource(R.string.delete))
+        }
 
-                is StatusUIDetail.Loading -> {
-                    CircularProgressIndicator()
-                }
-
-                is StatusUIDetail.Error -> {
-                    Text(
-                        text = "Data siswa tidak ditemukan.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-
-                    Button(onClick = navigateBack) {
-                        Text("Kembali")
-                    }
-                }
-
-                is StatusUIDetail.Success -> {
-                    val siswa = status.satuSiswa
-
-                    if (siswa != null) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(20.dp),
-                                verticalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
-                                Text(
-                                    text = "Informasi Siswa",
-                                    style = MaterialTheme.typography.titleLarge
-                                )
-
-                                Text(text = "Nama: ${siswa.nama}")
-                                Text(text = "Alamat: ${siswa.alamat}")
-                                Text(text = "Nomor Telepon: ${siswa.telpon}")
-                            }
-                        }
-
-                        Button(
-                            onClick = {
-                                navigateToEdit(siswa.id)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 16.dp)
-                        ) {
-                            Text("Edit Data Siswa")
-                        }
-                    } else {
-                        Text(
-                            text = "Data siswa tidak ditemukan.",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-
-                        Button(onClick = navigateBack) {
-                            Text("Kembali")
-                        }
-                    }
-                }
-            }
+        if (deleteConfirmationRequired) {
+            DeleteConfirmationDialog(
+                onDeleteConfirm = {
+                    deleteConfirmationRequired = false
+                    onDelete()
+                },
+                onDeleteCancel = {
+                    deleteConfirmationRequired = false
+                },
+                modifier = Modifier.padding(
+                    dimensionResource(id = R.dimen.padding_medium)
+                )
+            )
         }
     }
+}
+
+@Composable
+fun DetailDataSiswa(
+    siswa: Siswa?,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    dimensionResource(id = R.dimen.padding_medium)
+                ),
+            verticalArrangement = Arrangement.spacedBy(
+                dimensionResource(id = R.dimen.padding_medium)
+            )
+        ) {
+            BarisDetailData(
+                labelResID = R.string.nama1,
+                itemDetail = siswa!!.nama,
+                modifier = Modifier.padding(
+                    horizontal = dimensionResource(
+                        id = R.dimen.padding_medium
+                    )
+                )
+            )
+
+            BarisDetailData(
+                labelResID = R.string.alamat1,
+                itemDetail = siswa.alamat,
+                modifier = Modifier.padding(
+                    horizontal = dimensionResource(
+                        id = R.dimen.padding_medium
+                    )
+                )
+            )
+
+            BarisDetailData(
+                labelResID = R.string.telpon1,
+                itemDetail = siswa.telpon,
+                modifier = Modifier.padding(
+                    horizontal = dimensionResource(
+                        id = R.dimen.padding_medium
+                    )
+                )
+            )
+        }
+    }
+}
+
+@Composable
+private fun BarisDetailData(
+    @androidx.annotation.StringRes labelResID: Int,
+    itemDetail: String,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier) {
+        Text(stringResource(labelResID))
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            text = itemDetail,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+private fun DeleteConfirmationDialog(
+    onDeleteConfirm: () -> Unit,
+    onDeleteCancel: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    AlertDialog(
+        onDismissRequest = { /* Do nothing */ },
+        title = {
+            Text(stringResource(R.string.attention))
+        },
+        text = {
+            Text(stringResource(R.string.tanya))
+        },
+        modifier = modifier,
+        dismissButton = {
+            TextButton(onClick = onDeleteCancel) {
+                Text(stringResource(R.string.no))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDeleteConfirm) {
+                Text(stringResource(R.string.yes))
+            }
+        }
+    )
 }
