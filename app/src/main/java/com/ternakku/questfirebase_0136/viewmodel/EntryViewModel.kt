@@ -16,7 +16,12 @@ class EntryViewModel(
     var uiStateSiswa by mutableStateOf(UIStateSiswa())
         private set
 
-    /* Fungsi untuk memvalidasi input */
+    var isSaving by mutableStateOf(false)
+        private set
+
+    var errorMessage by mutableStateOf<String?>(null)
+        private set
+
     private fun validasiInput(
         uiState: DetailSiswa = uiStateSiswa.detailSiswa
     ): Boolean {
@@ -32,14 +37,31 @@ class EntryViewModel(
             detailSiswa = detailSiswa,
             isEntryValid = validasiInput(detailSiswa)
         )
+
+        errorMessage = null
     }
 
-    /* Fungsi untuk menyimpan data yang di-entry */
-    suspend fun addSiswa() {
-        if (validasiInput()) {
+    suspend fun addSiswa(): Boolean {
+        if (!validasiInput()) {
+            errorMessage = "Semua kolom wajib diisi."
+            return false
+        }
+
+        isSaving = true
+        errorMessage = null
+
+        return try {
             repositorySiswa.postDataSiswa(
                 uiStateSiswa.detailSiswa.toDataSiswa()
             )
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            errorMessage = e.message
+                ?: "Gagal menyimpan data siswa ke Firebase."
+            false
+        } finally {
+            isSaving = false
         }
     }
 }
