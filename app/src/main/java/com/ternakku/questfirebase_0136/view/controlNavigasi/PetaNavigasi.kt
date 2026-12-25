@@ -90,14 +90,13 @@ fun HostNavigasi(
                     type = NavType.StringType
                 }
             )
-        ) { backStackEntry ->
-
+        ) {
             EditSiswaScreen(
-                id = backStackEntry.arguments
-                    ?.getString(DestinasiEdit.itemIdArg)
-                    ?.toLong() ?: 0L,
                 navigateBack = {
                     navController.navigate(DestinasiHome.route)
+                },
+                onNavigateUp = {
+                    navController.navigateUp()
                 }
             )
         }
