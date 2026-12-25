@@ -28,6 +28,10 @@ class HomeViewModel(
     )
         private set
 
+    init {
+        loadSiswa()
+    }
+
     fun loadSiswa() {
         viewModelScope.launch {
             statusUiSiswa = StatusUiSiswa.Loading
@@ -39,6 +43,7 @@ class HomeViewModel(
                     siswa = daftarSiswa
                 )
             } catch (e: Exception) {
+                e.printStackTrace()
                 StatusUiSiswa.Error
             }
         }
